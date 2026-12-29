@@ -1,11 +1,3 @@
-import {
-  pauseDropWristScreenOff,
-  pausePalmScreenOff,
-  resetDropWristScreenOff,
-  resetPageBrightTime,
-  resetPalmScreenOff,
-  setPageBrightTime,
-} from '@zos/display'
 import { Vibrator, VIBRATOR_SCENE_SHORT_LIGHT, VIBRATOR_SCENE_SHORT_STRONG } from '@zos/sensor'
 import { LocalStorage } from '@zos/storage'
 import { align, createWidget, prop, setStatusBarVisible, text_style, widget } from '@zos/ui'
@@ -13,11 +5,11 @@ import { BasePage } from '@zeppos/zml/base-page'
 import { createBubble } from '../utils/bubble.js'
 import { askForMicrophone, createRecorder } from '../utils/recorder.js'
 import { createLevelReader, recordingSize, removeRecording } from '../utils/recording.js'
+import { keepScreenOn } from '../utils/screen.js'
 import { COLORS, SCREEN } from '../utils/theme.js'
 import { createNoteId, sendRecording } from '../utils/upload.js'
 
 const PENDING_KEY = 'pendingNote'
-const SCREEN_KEEP_MS = 2147483000
 const MAX_RECORDING_MS = 120000
 const RESULT_MS = 3000
 const BUTTON = { y: 364, h: 64, radius: 14, text_size: 28, color: COLORS.text }
@@ -67,6 +59,7 @@ function createSession(request) {
   function show(next, text = '') {
     state = next
     clearTimeout(timer)
+    keepScreenOn(next === 'listening' || next === 'sending')
     message.setProperty(prop.MORE, messageStyle(text, next === 'failed'))
     send.setProperty(prop.VISIBLE, next === 'listening')
     discard.setProperty(prop.VISIBLE, next === 'failed')
@@ -147,17 +140,12 @@ Page(
   BasePage({
     build() {
       setStatusBarVisible(false)
-      setPageBrightTime({ brightTime: SCREEN_KEEP_MS })
-      pauseDropWristScreenOff({ duration: 0 })
-      pausePalmScreenOff({ duration: 0 })
       session = createSession((data, options) => this.request(data, options))
     },
 
     onDestroy() {
       session.close()
-      resetPageBrightTime()
-      resetDropWristScreenOff()
-      resetPalmScreenOff()
+      keepScreenOn(false)
     },
   }),
 )

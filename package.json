@@ -1,6 +1,6 @@
 {
   "name": "tareas-voz-bip-6",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Crea tareas hablando desde el Amazfit Bip 6",
   "private": true,
   "type": "module",
